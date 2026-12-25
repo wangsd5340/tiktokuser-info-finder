@@ -1,67 +1,102 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # Tiktokuser Info Finder
 
-一个基于 TikTok **公开网页**数据的账号信息查询站。单端口 Express 服务，静态托管前端页面并提供查询 API，数据仅来自公开可访问的主页、嵌入页与移动分享页，不涉及登录态或私有数据。
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-https%3A%2F%2Ftkuser.info%2F-blue)](https://tkuser.info/)
+[![License](https://img.shields.io/badge/license-ISC-green)](LICENSE)
 
-## 在线体验
+A self-hostable TikTok public profile lookup web app built with Express. It queries publicly accessible pages only — **no login, no cookies, no private API keys** — and ships with a clean web UI, a JSON API, and a password-protected admin dashboard.
 
-不想自己部署？可以直接访问线上站点：**https://tkuser.info/**
+## 🌐 Live Demo / Try It Online
 
-线上版开箱即用，除本仓库包含的功能外，还提供更多辅助工具与更完整的数据展示：
+**Don't want to self-host? Use the hosted version directly:**
 
-- 账号信息查询：https://tkuser.info/
-- 视频下载、直播/故事/转发查看、数据分析等工具页：https://tkuser.info/ 首页导航进入
+### 👉 https://tkuser.info/
 
-> 线上站点与本仓库同源，但包含部分未开源的增强功能；本仓库是可直接部署的精简版。
+The live site runs an enhanced edition with extra tools and richer data display, including:
 
-## 功能
+- Public profile lookup: https://tkuser.info/
+- Video downloader, live / story / repost viewers, analytics and more — available from the navigation on https://tkuser.info/
 
-- 查询 TikTok 账号公开资料：昵称、用户名、头像、简介、粉丝/关注/获赞/视频数、创建时间、语言、认证/私密状态等
-- 估算地区：基于最近公开视频上传地的统计估算值（非账号注册地，页面明确标注为估算）
-- 最新视频发布时间、链接解析、视频下载解析、头像代理、变化追踪、数据分析等辅助工具页
-- 后台数据看板（访问 / 查询统计、用户留言），口令保护
+> The live site and this repository share the same origin, but the live site includes additional non-open-source enhancements. This repository is the streamlined edition you can deploy yourself.
 
-## 快速开始
+## Features
 
-环境要求：Node.js 18+，系统自带 `curl` 命令，且运行环境能访问 `https://www.tiktok.com`（网络受限时可通过 `HTTP_PROXY` / `HTTPS_PROXY` 环境变量或配置 `FETCH_WORKER_URL` 抓取中转）。
+- **Public profile lookup** by username or numeric user ID: nickname, username, avatar, bio, follower / following / likes / video counts, account creation time, language, verified / private status
+- **Estimated region**: statistically estimated from the upload location metadata of recent public videos (clearly labeled as an estimate, not registration country)
+- **Latest public video**: upload time and direct link
+- Extra tools and pages: link resolution, video download parsing, avatar proxy, change tracking, data analysis pages
+- **Admin dashboard** at `/admin` (visit & query statistics, user feedback), protected by an admin token
+
+## Quick Start
+
+Requirements:
+
+- **Node.js 18+**
+- **`curl`** available in your system PATH (preinstalled on macOS / Linux / Windows 10+)
+- The host must be able to reach `https://www.tiktok.com`. If TikTok is blocked or rate-limited from your network, set a proxy (`HTTP_PROXY` / `HTTPS_PROXY` env vars, honored by `curl`) or configure `FETCH_WORKER_URL`.
 
 ```bash
 npm install
 npm start
 ```
 
-打开 `http://localhost:3000`。
+Open http://localhost:3000
 
-后台地址 `http://localhost:3000/admin`，登录口令有两种方式：
+### Admin dashboard
 
-1. **推荐**：复制 `.env.example` 为 `.env`，把里面的 `ADMIN_TOKEN` 改成自己的口令，再执行 `npm start`（也兼容 `server/admin-config.json` 的 `token` 字段，该文件已被 `.gitignore` 忽略）。也可以直接用环境变量：
-   - Windows PowerShell：`$env:ADMIN_TOKEN="your-token"; npm start`
-   - macOS / Linux：`ADMIN_TOKEN=your-token npm start`
-2. **临时口令**：什么都不配置时，每次启动会在控制台打印一个随机临时口令，用它登录后台即可。
+Admin URL: `http://localhost:3000/admin`
 
-## 环境变量
+Set the login token in one of these ways:
 
-参见 `.env.example`：
+1. **Recommended — `.env` file** (auto-loaded at startup):
+   ```bash
+   cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
+   ```
+   Edit `.env` and change `ADMIN_TOKEN` to your own strong password, then run `npm start`.
+2. **Inline environment variable**:
+   - Windows PowerShell: `$env:ADMIN_TOKEN="your-token"; npm start`
+   - macOS / Linux: `ADMIN_TOKEN=your-token npm start`
+3. **Fallback config file**: create `server/admin-config.json` containing `{"token": "your-token"}` (this file is already in `.gitignore`).
+4. **Nothing configured**: a random temporary token is generated and printed in the terminal on every startup. Use it to log in.
 
-| 变量 | 说明 |
+## Environment Variables
+
+See `.env.example` for a template.
+
+| Variable | Description |
 |---|---|
-| `PORT` | 监听端口，默认 `3000` |
-| `ADMIN_TOKEN` | 后台口令，不设置则每次启动随机生成 |
-| `FETCH_WORKER_URL` / `FETCH_WORKER_TOKEN` | 可选，抓取中转服务地址与令牌；留空则本机直连 |
-| `JINA_FALLBACK` / `JINA_PREFIX` | 可选，`r.jina.ai` 阅读器兜底，设为 `0` 关闭 |
+| `PORT` | Listening port, default `3000` |
+| `ADMIN_TOKEN` | Password for `/admin`. Auto-generated and printed if unset |
+| `FETCH_WORKER_URL` / `FETCH_WORKER_TOKEN` | Optional external fetch proxy / relay URL and token. Leave unset to fetch TikTok directly from your server |
+| `JINA_FALLBACK` / `JINA_PREFIX` | Optional `r.jina.ai` reader fallback (enabled by default). Set `JINA_FALLBACK=0` to disable |
+| `HTTP_PROXY` / `HTTPS_PROXY` | Optional standard proxy env vars passed through to `curl` |
 
-## 数据来源与说明
+## API
 
-- 主体字段来自 `https://www.tiktok.com/@{username}/` 页面内嵌的 `__UNIVERSAL_DATA_FOR_REHYDRATION__` JSON；主页被风控时回退到 `/embed/@{username}` 与 `m.tiktok.com/h5/share/usr/{id}.html`。
-- 估算地区与最新视频发布时间来自公开网页端页面：从 `/embed/@{username}` 获取最近公开作品列表，再读取各视频详情页的上传地（`locationCreated`）与发布时间（`createTime`）统计得出；估算地区为估算值，仅供参考。
-- 本开源版本不包含「实际地区」（App 账号地区），该字段依赖非公开的移动端接口，未在仓库中提供。
-- 请遵守 TikTok 服务条款与当地法律，仅用于查询公开信息，控制请求频率，勿用于爬取或滥用。
+Main lookup endpoint (responses are cached for 10 minutes):
 
-## 免责声明
+```bash
+curl -X POST http://localhost:3000/api/lookup \
+  -H "Content-Type: application/json" \
+  -d '{"username": "tiktok"}'
+```
 
-本项目与 TikTok / ByteDance 无隶属或合作关系，仅为公开信息查询的学习与演示用途。使用本项目产生的任何后果由使用者自行承担。
+Other JSON endpoints include `/api/posts`, `/api/downloader` (body `{"url": "..."}`), `/api/analysis`, `/api/tracker`, `/api/url-tracker`, `/api/avatar?url=...` and `POST /api/feedback`.
 
-线上站点：https://tkuser.info/ ，项目源码：https://github.com/wangsd5340/tiktokuser-info-finder
+## Data Sources & Notes
 
-## 许可证
+- Core profile fields come from the `__UNIVERSAL_DATA_FOR_REHYDRATION__` JSON embedded in `https://www.tiktok.com/@{username}/`. If the profile page is blocked by TikTok's anti-bot, it falls back to `/embed/@{username}` and `m.tiktok.com/h5/share/usr/{id}.html`.
+- Estimated region and latest video time are derived from public web pages: recent public video links are collected from `/embed/@{username}`, and each video's public page JSON provides `locationCreated` (upload region) and `createTime` (upload time).
+- **Accuracy caveat**: `locationCreated` reflects the upload location metadata of a video, not necessarily the creator's home country or registration region. Treat the estimated region as a hint, and rate-limit your requests.
+- The **"actual region" (account region)** field is **not** included in this open-source edition, because it depends on non-public mobile app endpoints.
+
+## Disclaimer
+
+This project is not affiliated with, endorsed by, or sponsored by TikTok or ByteDance Ltd. It is provided for educational and informational purposes using public data only. You are responsible for complying with TikTok's Terms of Service and applicable laws when running it.
+
+Live site: https://tkuser.info/ · Source code: https://github.com/wangsd5340/tiktokuser-info-finder
+
+## License
 
 ISC
