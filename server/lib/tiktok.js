@@ -7,19 +7,6 @@ const { execFile } = require('child_process');
 const { promisify } = require('util');
 const execFileP = promisify(execFile);
 
-// ---------- HTTP（走系统 curl，自动继承代理，兼容发布沙箱） ----------
-async function postJSON(url, body, timeout = 45) {
-  const { stdout } = await execFileP(
-    'curl',
-    ['-sSL', '--max-time', String(timeout), ...(process.platform === 'win32' ? ['--ssl-no-revoke'] : []), '-X', 'POST', url,
-     '-H', 'Content-Type: application/json',
-     '-H', 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
-     '-d', JSON.stringify(body)],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: timeout * 1000 + 5000 }
-  );
-  return stdout;
-}
-
 // ---------- 外部请求服务：把抓取 TikTok 的活交给另一台服务器 ----------
 // 配置环境变量 FETCH_WORKER_URL / FETCH_WORKER_TOKEN 后，所有 TikTok 页面抓取都优先走它，
 // 失败再回退到本机直连。
@@ -163,6 +150,98 @@ async function fetchTikTokEmbedHtml(username) {
   return stdout;
 }
 
+// ---------- 网页端作品列表与视频详情 ----------
+// 作品列表：从 /embed/@user 页面提取最近作品 ID（按 ID 高 32 位创建时间倒序）
+function extractVideoIds(html) {
+  const ids = [...new Set([...String(html || '').matchAll(/\/(?:video|photo)\/(\d{15,25})/g)].map((m) => m[1]))];
+  const tsOf = (id) => { try { return Number(BigInt(id) >> 32n); } catch { return 0; } };
+  return ids.sort((a, b) => tsOf(b) - tsOf(a));
+}
+
+// 抓取单个视频详情页 HTML（直连优先，失败再走 worker）
+async function fetchVideoPageHtml(username, id) {
+  const url = `https://www.tiktok.com/@${encodeURIComponent(username)}/video/${id}`;
+  try {
+    const { stdout } = await execFileP('curl', [
+      '-sSL', '--max-time', '18', ...(process.platform === 'win32' ? ['--ssl-no-revoke'] : []),
+      '-A', randomMobileUA(),
+      '-H', 'Accept: text/html',
+      '-H', 'Accept-Language: en-US,en;q=0.9',
+      '-H', 'Referer: https://www.tiktok.com/',
+      url,
+    ], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 22000 });
+    if (stdout && stdout.includes('locationCreated')) return stdout;
+  } catch {}
+  if (FETCH_WORKER_URL) {
+    try {
+      const body = await fetchViaWorker(url);
+      if (body && body.includes('locationCreated')) return body;
+    } catch {}
+  }
+  return '';
+}
+
+// 从视频详情页解析上传地 locationCreated 与发布时间 createTime
+function parseVideoDetail(html, fallbackId) {
+  let item = null;
+  const m = String(html || '').match(/<script id="api-data" type="application\/json">([\s\S]*?)<\/script>/);
+  if (m) {
+    try {
+      const j = JSON.parse(m[1]);
+      item = j && j.videoDetail && j.videoDetail.itemInfo && j.videoDetail.itemInfo.itemStruct;
+    } catch {}
+  }
+  let region = '', createTime = 0, uniqueId = '';
+  if (item) {
+    region = String(item.locationCreated || '').trim().toUpperCase();
+    createTime = Number(item.createTime) || 0;
+    uniqueId = (item.author && item.author.uniqueId) || '';
+  }
+  if (!region) {
+    const rm = String(html || '').match(/"locationCreated"\s*:\s*"([A-Za-z]{2})"/);
+    if (rm) region = rm[1].toUpperCase();
+  }
+  if (!createTime) {
+    const cm = String(html || '').match(/"createTime"\s*:\s*"?(\d{9,12})"?/);
+    if (cm) createTime = Number(cm[1]);
+  }
+  if (!createTime && fallbackId) {
+    try { createTime = Number(BigInt(fallbackId) >> 32n); } catch {}
+  }
+  return {
+    id: String((item && item.id) || fallbackId || ''),
+    region: /^[A-Z]{2}$/.test(region) ? region : '',
+    createTime,
+    uniqueId,
+  };
+}
+
+// 限制并发的 map
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let idx = 0;
+  async function worker() {
+    while (idx < items.length) {
+      const i = idx++;
+      out[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+// 网页端作品列表 + 详情：最多取最近 10 条公开作品的 locationCreated / createTime
+async function fetchWebPosts(username, embedHtml) {
+  const html = embedHtml || await fetchTikTokEmbedHtml(username).catch(() => '');
+  const ids = extractVideoIds(html).slice(0, 10);
+  if (!ids.length) return [];
+  const details = await mapLimit(ids, 3, async (id) => {
+    const page = await fetchVideoPageHtml(username, id).catch(() => '');
+    return parseVideoDetail(page, id);
+  });
+  return details.filter((d) => d && d.id);
+}
+
 // m.tiktok.com 分享页：补全视频数、secUid、bioLink、大头像（统计数同样是取整值）
 async function fetchMobileShareUser(userId) {
   try {
@@ -231,7 +310,7 @@ async function lookupUserEmbed(username) {
     },
   });
   result.statsApprox = true;
-  return enrichDirectResult(result, username);
+  return enrichDirectResult(result, username, { embedHtml: html });
 }
 
 let profileBlockedUntil = 0; // 主页被 WAF 拦截后的冷却时间，期间直接走嵌入页兜底
@@ -306,21 +385,46 @@ async function lookupUserDirect(username) {
   return enrichDirectResult(result, username, { videoTs });
 }
 
-// 直连解析结果的公共补全：估算地区与最新发布时间。
-// 估算地区来自「最近公开视频上传地」（网页端/第三方公开统计），属于估算值而非账号注册地；
-// 最新发布时间优先由主页作品 ID 推算（ID 高 32 位即创建时间），缺项时用 viral.app 兜底。
+// 直连解析结果的公共补全：估算地区与最新发布时间（全部来自网页端公开页面）。
+// 估算地区：最近 10 条公开视频详情页 locationCreated 的众数，属于估算值而非账号注册地；
+// 最新发布时间：最近一条公开视频详情页的 createTime。
 async function enrichDirectResult(result, username, opts = {}) {
   const fmtTs = (ts) => ts > 0 ? new Date(ts * 1000).toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '') : 'N/A';
-  const fromVideoId = opts.videoTs > 0 ? fmtTs(opts.videoTs) : '';
-  const needViral = !fromVideoId || result.regionCode === 'N/A';
-  const viral = needViral ? await fetchViralReport(username) : null;
-  const latest = latestPostInfo(viral);
+  const posts = await fetchWebPosts(username, opts.embedHtml);
 
-  result.latestPostAt = fromVideoId || latest.latestPostAt;
-  result.latestPostUrl = latest.latestPostUrl;
+  // 估算地区：非空 locationCreated 的众数
+  const counts = {};
+  for (const p of posts) {
+    if (p && p.region) counts[p.region] = (counts[p.region] || 0) + 1;
+  }
+  let est = null;
+  if (Object.keys(counts).length) {
+    const [topCode, topCnt] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    const loc = normalizeRegion(countryName(topCode), topCode);
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    if (loc.regionCode !== 'N/A') {
+      est = {
+        region: loc.region,
+        regionCode: loc.regionCode,
+        evidence: `${topCnt}/${total} recent uploads from ${topCode}`,
+      };
+    }
+  }
 
-  const est = estimateFromReport(viral);
-  // 估算地区：基于最近公开视频上传地，单独返回
+  // 最新发布时间：取 createTime 最大的一条；没有详情页数据时退回主页作品 ID 推算
+  const latest = posts.filter((p) => p.createTime > 0).sort((a, b) => b.createTime - a.createTime)[0] || null;
+  if (latest) {
+    const uname = latest.uniqueId || result.username || username;
+    result.latestPostAt = fmtTs(latest.createTime);
+    result.latestPostUrl = `https://www.tiktok.com/@${encodeURIComponent(uname)}/video/${latest.id}`;
+  } else if (opts.videoTs > 0) {
+    result.latestPostAt = fmtTs(opts.videoTs);
+    result.latestPostUrl = '';
+  } else {
+    result.latestPostAt = 'N/A';
+    result.latestPostUrl = '';
+  }
+
   result.estimatedRegion = est ? est.region : 'N/A';
   result.estimatedRegionCode = est ? est.regionCode : 'N/A';
   result.estimatedRegionEvidence = est ? est.evidence : '';
@@ -389,47 +493,6 @@ function countryName(code) {
   } catch { return ''; }
 }
 function isNA(v) { return !v || /^n\/?a$/i.test(String(v).trim()) || String(v).trim() === '-'; }
-
-/**
- * 估算兜底：读取该账号最近公开视频的上传国家（locationCreated 统计）。
- * 这是估算值而非账号注册国，调用方需在界面上明确标注 Estimated。
- */
-const ESTIMATE_URL = 'https://viral.app/rpc/public/tools/tiktokRegionChecker/check';
-async function fetchViralReport(username) {
-  try {
-      const raw = await postJSON(ESTIMATE_URL, { json: { account: username } }, 12);
-    const j = JSON.parse(raw);
-    return (j && j.json) || null;
-  } catch {
-    return null;
-  }
-}
-/** 从最近公开视频中取最新一条的发布时间（UTC，格式与上游 created 一致） */
-function latestPostInfo(report) {
-  const posts = report && Array.isArray(report.posts) ? report.posts : [];
-  const sorted = posts.filter((p) => p && p.publishedAt)
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-  const top = sorted[0];
-  if (!top) return { latestPostAt: 'N/A', latestPostUrl: '' };
-  const dt = new Date(top.publishedAt);
-  const text = Number.isNaN(dt.getTime())
-    ? String(top.publishedAt)
-    : dt.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '');
-  return { latestPostAt: text, latestPostUrl: top.url || '' };
-}
-function estimateFromReport(r) {
-  if (!r || !r.country) return null;
-  const loc = normalizeRegion(countryName(r.country), r.country);
-  if (!loc.regionCode || loc.regionCode === 'N/A') return null;
-  const top = Array.isArray(r.countries) ? r.countries[0] : null;
-  const evidence = top && top.count && r.postsChecked
-    ? `${top.count}/${r.postsChecked} recent uploads from ${loc.regionCode}`
-    : 'Based on recent post upload locations';
-  return { region: loc.region, regionCode: loc.regionCode, evidence };
-}
-async function estimateRegionByPosts(username) {
-  return estimateFromReport(await fetchViralReport(username));
-}
 
 /**
  * 统一地区字段：让 region（文字名）与 regionCode（国旗码）始终一致。
@@ -524,4 +587,4 @@ function normalize(d) {
   };
 }
 
-module.exports = { lookupUser, lookupUserDirect, normalizeRegion, normalizeLanguage, estimateRegionByPosts };
+module.exports = { lookupUser, lookupUserDirect, normalizeRegion, normalizeLanguage };

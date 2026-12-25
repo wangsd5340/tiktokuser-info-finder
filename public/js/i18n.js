@@ -312,8 +312,6 @@ const I18N = {
     /* 源站对齐的结果展示 */
     'src.regionLabel': 'Region:',
     'src.regionUnknown': 'Unknown',
-    'src.actualRegion': 'Account region:',
-    'src.regionUnpublished': 'Not published',
     'src.noVideos': 'No videos published',
     'src.privateAccount': 'Private account',
     'src.estimatedRegion': 'Estimated region:',
@@ -647,8 +645,6 @@ const I18N = {
     /* 源站对齐的结果展示 */
     'src.regionLabel': '地区：',
     'src.regionUnknown': '未知',
-    'src.actualRegion': '实际地区：',
-    'src.regionUnpublished': '未公开',
     'src.noVideos': '未发布视频',
     'src.privateAccount': '私密账号',
     'src.estimatedRegion': '估算地区：',

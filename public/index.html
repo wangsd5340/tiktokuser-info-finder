@@ -182,13 +182,6 @@ function render(u){
   const isPrivateAcc = String(u.private || '').toLowerCase() === 'yes';
   const latestVideoNote = isPrivateAcc ? t('src.privateAccount') : (videoCount === 0 ? t('src.noVideos') : '');
 
-  // 实际地区：App author.region（reported），拿不到时显示未公开
-  const appCode = (u.actualRegionCode && u.actualRegionCode !== 'N/A') ? u.actualRegionCode : '';
-  const actCode = appCode || priCode || (u.regionSource !== 'estimated' && hasCode ? u.regionCode : '');
-  const actName = actCode ? (appCode ? localizeCountry(u.actualRegion || u.region, actCode) : (priCode ? priName : localizeCountry(u.region, actCode))) : '';
-  const actualRegionLine = actCode
-    ? `<span class="region-val">${regionFlag(actCode)}<strong>${esc(actName)} (${esc(actCode)})</strong></span>`
-    : `<span style="opacity:.75">🌐 ${esc(t('src.regionUnpublished'))}</span>`;
   // 估算地区：基于最近公开视频上传地
   const estCode = (u.estimatedRegionCode && u.estimatedRegionCode !== 'N/A') ? u.estimatedRegionCode : (isEst && hasCode ? u.regionCode : '');
   const estName = estCode ? localizeCountry(u.estimatedRegion || (isEst ? u.region : ''), estCode) : '';
@@ -213,7 +206,6 @@ function render(u){
           ${u.username?`<a class="btn-secondary src-view-profile" href="https://www.tiktok.com/@${encodeURIComponent(u.username)}" target="_blank" rel="noopener noreferrer">↗ ${esc(t('src.viewProfile'))}</a>`:''}
         </div>
         <div class="src-lines">
-          <span class="src-ico">${ico('pin')}</span><span class="src-lbl">${esc(t('src.actualRegion'))}</span><div class="src-val">${actualRegionLine}</div>
           <span class="src-ico">${ico('chart')}</span><span class="src-lbl">${esc(t('src.estimatedRegion'))}</span><div class="src-val">${estRegionLine}</div>
           ${showLocked?`<span class="src-ico">${ico('lock')}</span><span class="src-lbl">${esc(t('src.lockedRegion'))}</span><div class="src-val"><span class="region-val">${regionFlag(lockCode)}<strong>${esc(lockName)} (${lockCode})</strong></span><span class="src-tip" tabindex="0">ⓘ<span class="tiptext">${esc(t('src.lockedRegionTip'))}</span></span></div>`:''}
           ${hasLang?`<span class="src-ico">${ico('globe')}</span><span class="src-lbl">${esc(t('src.languageLabel'))}</span><div class="src-val"><strong>${esc(langText)}${langCode?` (${esc(langCode)})`:''}</strong></div>`:''}

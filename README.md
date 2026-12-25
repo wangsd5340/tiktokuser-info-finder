@@ -34,7 +34,8 @@ npm start
 ## 数据来源与说明
 
 - 主体字段来自 `https://www.tiktok.com/@{username}/` 页面内嵌的 `__UNIVERSAL_DATA_FOR_REHYDRATION__` JSON；主页被风控时回退到 `/embed/@{username}` 与 `m.tiktok.com/h5/share/usr/{id}.html`。
-- 估算地区与最新视频发布时间兜底使用公开第三方统计服务；结果为估算值，仅供参考。
+- 估算地区与最新视频发布时间来自公开网页端页面：从 `/embed/@{username}` 获取最近公开作品列表，再读取各视频详情页的上传地（`locationCreated`）与发布时间（`createTime`）统计得出；估算地区为估算值，仅供参考。
+- 本开源版本不包含「实际地区」（App 账号地区），该字段依赖非公开的移动端接口，未在仓库中提供。
 - 请遵守 TikTok 服务条款与当地法律，仅用于查询公开信息，控制请求频率，勿用于爬取或滥用。
 
 ## 免责声明
