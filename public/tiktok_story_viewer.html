@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title data-i18n-doc="doc.stories">Tiktokuser Info Finder — Story & Highlights Viewer for TikTok – Free, No Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="description" content="View TikTok stories and highlights anonymously by username, with no login required. Free public story viewer tool.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://tkuser.info/tiktok_story_viewer.html">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiktokuser Info Finder">
+<meta property="og:title" content="Tiktokuser Info Finder — Story &amp; Highlights Viewer for TikTok – Free, No Login">
+<meta property="og:description" content="View TikTok stories and highlights anonymously by username, with no login required. Free public story viewer tool.">
+<meta property="og:url" content="https://tkuser.info/tiktok_story_viewer.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiktokuser Info Finder — Story &amp; Highlights Viewer for TikTok – Free, No Login">
+<meta name="twitter:description" content="View TikTok stories and highlights anonymously by username, with no login required. Free public story viewer tool.">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand">
+      <div class="mark">T</div>
+      <span class="brand-name">Tiktokuser Info Finder</span>
+      <span class="brand-sub" data-i18n="brand.sub.tools">public data tools</span>
+    </div>
+    <div class="masthead-note" data-i18n="masthead.note">NO LOGIN · PUBLIC DATA ONLY</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1 style="font-size:1.5rem;margin:0 0 6px" data-i18n="stories.h1">watch TikTok Stories & Highlights</h1>
+    <p class="tagline" data-i18n="stories.tagline">view and download any public TikTok story or saved highlight. no login, no limits.</p>
+    <div class="chips" style="justify-content:center"><span class="chip" data-i18n="stories.chip1">stories</span><span class="chip" data-i18n="stories.chip2">highlights</span><span class="chip" data-i18n="stories.chip3">no login</span><span class="chip" data-i18n="stories.chip4">free</span></div>
+  </div>
+  <div class="seg" style="display:flex;justify-content:center"><button class="active" data-mode="stories" data-i18n="stories.mode1">>stories</button><button data-mode="highlights" data-i18n="stories.mode2">>highlights</button></div>
+  <div class="search-row">
+    <div class="search-box"><span style="color:var(--muted)">🔍</span><input id="usernameInput" placeholder="username" data-i18n-ph="stories.placeholder" autocomplete="off"></div>
+    <button class="btn-primary" id="fetchBtn" data-i18n="stories.btn">view stories</button>
+  </div>
+  <div class="card">
+    <div class="result-empty" id="empty"><div><span class="emoji">📖</span data-i18n="stories.empty">enter a username above and hit view stories.</div></div>
+    <div id="result" style="display:none"></div>
+  </div>
+  <div class="card feedback">
+    <div class="card-title" data-i18n="feedback.title">Send Feedback</div>
+    <textarea id="fbText" maxlength="1000" placeholder="found a bug, got a suggestion, or just want to say hello?" data-i18n-ph="feedback.shortPlaceholder"></textarea>
+    <div class="fb-foot"><span class="fb-count" id="fbCount">0 / 1000 characters</span><button class="btn-primary" id="fbSend" data-i18n="feedback.send">send feedback</button></div>
+  </div>
+  <div class="footer">
+    <div style="margin-top:8px" data-i18n="footer.copy">© 2026 Tiktokuser Info Finder. All rights reserved.</div>
+  </div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+initCommon();
+let mode='stories', lastJ=null;
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); mode=b.dataset.mode;
+});
+const input=document.getElementById('usernameInput');
+const q=new URLSearchParams(location.search).get('u'); if(q) input.value=q;
+function renderResult(j){
+  lastJ=j;
+  const result=document.getElementById('result');
+  const u=j.user;
+  const modeLabel=t(j.mode==='highlights'?'stories.mode2':'stories.mode1');
+  result.innerHTML=`
+    <div class="profile-head">
+      ${u.avatar?`<img class="avatar" src="/api/avatar?url=${encodeURIComponent(u.avatar)}&amp;inline=1">`:'<div class="avatar"></div>'}
+      <div class="profile-meta"><div class="nickname">${esc(u.nickname)}</div><div class="handle">@${esc(u.username)}</div>${localeLine(u)}</div>
+    </div>
+    <div class="mini-note">${esc(j.note)}</div>
+    <div class="chips" style="margin-top:14px"><span class="chip">${esc(t('stories.modeChip',{mode:modeLabel}))}</span><span class="chip">${esc(t('stories.noLoginChip'))}</span></div>`;
+}
+async function fetchData(){
+  const username=input.value.trim().replace(/^@/,'');
+  if(!username)return toast(t('common.enterUsername'));
+  const empty=document.getElementById('empty'),result=document.getElementById('result');
+  empty.style.display='none';result.style.display='block';
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>${esc(t('common.loading'))}</span></div>`;
+  try{
+    const j=await api('/api/stories',{username,mode});
+    renderResult(j);
+  }catch(e){result.innerHTML=`<div class="result-empty"><div><span class="emoji">😕</span>${esc(e.message)}</div></div>`;}
+}
+document.getElementById('fetchBtn').onclick=fetchData;
+input.addEventListener('keydown',e=>{if(e.key==='Enter')fetchData();});
+window.addEventListener('langchange',()=>{ if(lastJ) renderResult(lastJ); });
+</script></body></html>

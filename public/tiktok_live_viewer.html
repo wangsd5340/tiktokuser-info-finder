@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title data-i18n-doc="doc.live">Tiktokuser Info Finder — Live Viewer for TikTok - Watch Anonymously with Chat & Gifts</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="description" content="Check TikTok live status and open a live stream by username, anonymously and without signing in.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://tkuser.info/tiktok_live_viewer.html">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiktokuser Info Finder">
+<meta property="og:title" content="Tiktokuser Info Finder — Live Viewer for TikTok - Watch Anonymously with Chat &amp; Gifts">
+<meta property="og:description" content="Check TikTok live status and open a live stream by username, anonymously and without signing in.">
+<meta property="og:url" content="https://tkuser.info/tiktok_live_viewer.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiktokuser Info Finder — Live Viewer for TikTok - Watch Anonymously with Chat &amp; Gifts">
+<meta name="twitter:description" content="Check TikTok live status and open a live stream by username, anonymously and without signing in.">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand">
+      <div class="mark">T</div>
+      <span class="brand-name">Tiktokuser Info Finder</span>
+      <span class="brand-sub" data-i18n="brand.sub.tools">public data tools</span>
+    </div>
+    <div class="masthead-note" data-i18n="masthead.note">NO LOGIN · PUBLIC DATA ONLY</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1 style="font-size:1.5rem;margin:0 0 6px" data-i18n="live.h1">watch TikTok Live</h1>
+    <p class="tagline" data-i18n="live.tagline">watch any public Live with real-time chat and gifts. no login needed.</p>
+    <div class="chips" style="justify-content:center"><span class="chip" data-i18n="live.chip1">anonymous</span><span class="chip" data-i18n="live.chip2">chat</span><span class="chip" data-i18n="live.chip3">gifts</span><span class="chip" data-i18n="live.chip4">no login</span></div>
+  </div>
+  <div class="search-row">
+    <div class="search-box"><span style="color:var(--muted)">🔍</span><input id="usernameInput" placeholder="username" data-i18n-ph="live.placeholder" autocomplete="off"></div>
+    <button class="btn-primary" id="watchBtn" data-i18n="live.btn">watch live</button>
+  </div>
+  <div class="card">
+    <div class="result-empty" id="empty"><div><span class="emoji">🔴</span data-i18n="live.empty">enter a username above and hit watch live</div></div>
+    <div id="result" style="display:none"></div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:1.05rem" data-i18n="live.howTitle">HOW TO WATCH A TIKTOK LIVE ANONYMOUSLY</h2>
+    <ol style="font-size:.83rem;color:var(--muted);line-height:1.9;padding-left:20px">
+      <li data-i18n="live.how1">Enter the username of the account you want to watch.</li>
+      <li data-i18n="live.how2">Hit "watch live" — no login or account required.</li>
+      <li data-i18n="live.how3">If the host is live, you'll see the live status and profile info.</li>
+    </ol>
+    <h2 style="font-size:1.05rem;margin-top:20px" data-i18n="live.featuresTitle">LIVE VIEWER FEATURES</h2>
+    <div class="chips"><span class="chip" data-i18n="live.f1">🔒 anonymous viewing</span><span class="chip" data-i18n="live.f2">💬 real-time chat</span><span class="chip" data-i18n="live.f3">🎁 gifts</span><span class="chip" data-i18n="live.f4">🆓 free</span></div>
+    <div class="mini-note" data-i18n="live.miniNote">Have an API key? unlock unlimited viewing — enter a username above and hit watch live.</div>
+  </div>
+  <div class="card feedback">
+    <div class="card-title" data-i18n="feedback.title">Send Feedback</div>
+    <textarea id="fbText" maxlength="1000" placeholder="suggestion, bug, or just say hi..." data-i18n-ph="feedback.bugPlaceholder" data-i18n-ph="feedback.bugPlaceholder"></textarea>
+    <div class="fb-foot"><span class="fb-count" id="fbCount">0 / 1000 characters</span><button class="btn-primary" id="fbSend" data-i18n="feedback.send">send feedback</button></div>
+  </div>
+  <div class="footer"><div style="margin-top:8px" data-i18n="footer.copy">© 2026 Tiktokuser Info Finder. All rights reserved.</div></div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+initCommon();
+const input=document.getElementById('usernameInput');
+let lastJ=null;
+function renderResult(j){
+  lastJ=j;
+  const result=document.getElementById('result'), u=j.user;
+  result.innerHTML=`
+    <div class="profile-head">
+      ${u.avatar?`<img class="avatar" src="/api/avatar?url=${encodeURIComponent(u.avatar)}&amp;inline=1">`:'<div class="avatar"></div>'}
+      <div class="profile-meta"><div class="nickname">${esc(u.nickname)} ${j.live?`<span class="badge" style="background:#f38ba833;color:#f38ba8">${esc(t('live.badge'))}</span>`:''}</div><div class="handle">@${esc(u.username)}</div></div>
+    </div>
+    <div class="mini-note">${esc(j.note)}</div>
+    ${j.live?`<div style="text-align:center;margin-top:16px"><a class="btn-primary" href="https://www.tiktok.com/@${encodeURIComponent(u.username)}/live" target="_blank">${esc(t('live.open'))}</a></div>`:''}`;
+}
+async function watch(){
+  const username=input.value.trim().replace(/^@/,'');
+  if(!username)return toast(t('common.enterUsername'));
+  const empty=document.getElementById('empty'),result=document.getElementById('result');
+  empty.style.display='none';result.style.display='block';
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>${esc(t('live.checking'))}</span></div>`;
+  try{
+    const j=await api('/api/live',{username});
+    renderResult(j);
+  }catch(e){result.innerHTML=`<div class="result-empty"><div><span class="emoji">😕</span>${esc(e.message)}</div></div>`;}
+}
+document.getElementById('watchBtn').onclick=watch;
+input.addEventListener('keydown',e=>{if(e.key==='Enter')watch();});
+window.addEventListener('langchange',()=>{ if(lastJ) renderResult(lastJ); });
+</script></body></html>

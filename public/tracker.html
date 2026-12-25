@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title data-i18n-doc="doc.tracker">Tiktokuser Info Finder — User Tracker for TikTok - Monitor Profile Changes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="description" content="Track public TikTok profile changes over time: nickname, avatar, bio and follower snapshots.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://tkuser.info/tracker.html">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiktokuser Info Finder">
+<meta property="og:title" content="Tiktokuser Info Finder — User Tracker for TikTok - Monitor Profile Changes">
+<meta property="og:description" content="Track public TikTok profile changes over time: nickname, avatar, bio and follower snapshots.">
+<meta property="og:url" content="https://tkuser.info/tracker.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiktokuser Info Finder — User Tracker for TikTok - Monitor Profile Changes">
+<meta name="twitter:description" content="Track public TikTok profile changes over time: nickname, avatar, bio and follower snapshots.">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand">
+      <div class="mark">T</div>
+      <span class="brand-name">Tiktokuser Info Finder</span>
+      <span class="brand-sub" data-i18n="brand.sub.tools">public data tools</span>
+    </div>
+    <div class="masthead-note" data-i18n="masthead.note">NO LOGIN · PUBLIC DATA ONLY</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1 style="font-size:1.5rem;margin:0 0 6px" data-i18n="tracker.h1">track Changes</h1>
+    <p class="tagline" data-i18n="tracker.tagline">monitor any account for username, nickname, avatar and bio changes over time, and archive its stories and highlights.</p>
+    <div class="chips" style="justify-content:center"><span class="chip" data-i18n="tracker.chip1">api key required</span><span class="chip" data-i18n="tracker.chip2">real-time</span><span class="chip" data-i18n="tracker.chip3">history</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-i18n="tracker.verifyTitle">API KEY VERIFICATION</div>
+    <p style="font-size:.8rem;color:var(--muted)" data-i18n="tracker.verifyDesc">enter your API key. this tool requires a key to track accounts.</p>
+    <div class="key-row"><input id="apiKey" placeholder="paste your API key" data-i18n-ph="tracker.keyPlaceholder" type="password"><button class="btn-secondary" id="verifyBtn" data-i18n="tracker.verifyBtn">verify</button></div>
+    <div id="verifyMsg" style="font-size:.78rem;color:var(--muted)"></div>
+  </div>
+  <div class="card" id="trackCard" style="opacity:.5;pointer-events:none">
+    <div class="card-title" data-i18n="tracker.addTitle">ADD ACCOUNT TO TRACKER</div>
+    <div class="search-row">
+      <div class="search-box"><span style="color:var(--muted)">🔍</span><input id="usernameInput" placeholder="username" data-i18n-ph="tracker.placeholder"></div>
+      <button class="btn-primary" id="addBtn" data-i18n="tracker.addBtn">add to tracker</button>
+    </div>
+    <label style="font-size:.78rem;color:var(--muted);display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="autoCheck" data-i18n="tracker.autoCheck"> check for changes automatically</label>
+    <div id="result"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-i18n="tracker.trackedTitle">TRACKED ACCOUNTS <span style="float:right" id="trackCount">0</span></div>
+    <div id="trackedList" class="result-list"></div>
+    <div class="action-row"><button class="btn-secondary" id="changeLogBtn" data-i18n="tracker.changeLog">change log</button><button class="btn-secondary" id="archiveBtn" data-i18n="tracker.archive">archive</button></div>
+  </div>
+  <div class="card feedback"><div class="card-title" data-i18n="feedback.title">Send Feedback</div>
+    <textarea id="fbText" maxlength="1000" placeholder="found a bug, got a suggestion, or just want to say hello?" data-i18n-ph="feedback.shortPlaceholder"></textarea>
+    <div class="fb-foot"><span class="fb-count" id="fbCount">0 / 1000 characters</span><button class="btn-primary" id="fbSend" data-i18n="feedback.send">send feedback</button></div>
+  </div>
+  <div class="footer"><div style="margin-top:8px" data-i18n="footer.copy">© 2026 Tiktokuser Info Finder. All rights reserved.</div></div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+initCommon();
+let verified=false;
+const keyInput=document.getElementById('apiKey');
+if(localStorage.getItem('ot-apikey')) keyInput.value=localStorage.getItem('ot-apikey');
+document.getElementById('verifyBtn').onclick=()=>{
+  const k=keyInput.value.trim();
+  if(!k)return toast(t('tracker.enterKey'));
+  // 本地演示：任意 key 通过校验，仅在本机保存
+  verified=true; localStorage.setItem('ot-apikey',k);
+  document.getElementById('verifyMsg').textContent=t('tracker.verifiedMsg');
+  const c=document.getElementById('trackCard'); c.style.opacity=1;c.style.pointerEvents='auto';
+  toast(t('common.feedbackOk'));
+};
+function getTracked(){return JSON.parse(localStorage.getItem('ot-tracked')||'[]');}
+function saveTracked(a){localStorage.setItem('ot-tracked',JSON.stringify(a));renderTracked();}
+function renderTracked(){
+  const list=getTracked(); document.getElementById('trackCount').textContent=list.length;
+  const loc = currentLang()==='zh' ? 'zh-CN' : 'en-US';
+  document.getElementById('trackedList').innerHTML=list.length?list.map(x=>`
+    <div class="result-item">
+      ${x.avatar?`<img src="/api/avatar?url=${encodeURIComponent(x.avatar)}&amp;inline=1">`:'<div style="width:44px;height:44px;border-radius:50%;background:var(--panel2)"></div>'}
+      <div style="flex:1"><div style="font-weight:600">${esc(x.nickname)}</div><div style="font-size:.75rem;color:var(--muted)">@${esc(x.username)} · ${esc(t('tracker.followers',{n:fullNum(x.followers)}))}</div><div style="font-size:.7rem;color:var(--muted)">${esc(t('tracker.checked',{date:new Date(x.checkedAt).toLocaleString(loc)}))}</div></div>
+      <button class="btn-secondary" data-rm="${esc(x.username)}">${esc(t('tracker.remove'))}</button>
+    </div>`).join(''):`<div class="mini-note">${esc(t('tracker.emptyList'))}</div>`;
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>saveTracked(getTracked().filter(x=>x.username!==b.dataset.rm)));
+}
+renderTracked();
+let lastSavedUser=null;
+document.getElementById('addBtn').onclick=async()=>{
+  if(!verified)return toast(t('tracker.needKey'));
+  const username=document.getElementById('usernameInput').value.trim().replace(/^@/,'');
+  if(!username)return toast(t('common.enterUsername'));
+  const result=document.getElementById('result');
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>${esc(t('tracker.saving'))}</span></div>`;
+  try{
+    const j=await api('/api/tracker',{username});
+    const list=getTracked().filter(x=>x.username!==username);
+    list.unshift({username, ...j.snapshot}); saveTracked(list);
+    lastSavedUser=username;
+    result.innerHTML=`<div class="mini-note">${esc(t('tracker.saved',{u:username}))}</div>`;
+  }catch(e){result.innerHTML=`<div class="mini-note">${esc(e.message)}</div>`;}
+};
+document.getElementById('changeLogBtn').onclick=()=>toast(t('tracker.logToast'));
+document.getElementById('archiveBtn').onclick=()=>toast(t('tracker.archiveToast'));
+window.addEventListener('langchange',()=>{
+  document.getElementById('verifyMsg').textContent = verified ? t('tracker.verifiedMsg') : '';
+  renderTracked();
+  if(lastSavedUser) document.getElementById('result').innerHTML=`<div class="mini-note">${esc(t('tracker.saved',{u:lastSavedUser}))}</div>`;
+});
+</script></body></html>

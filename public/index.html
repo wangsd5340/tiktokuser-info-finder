@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n-doc="doc.index">Tiktokuser Info Finder — public TikTok profile lookup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="description" content="Free TikTok username and profile lookup. View public follower counts, hearts, region, language, account dates and the latest video time - no login required.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://tkuser.info/">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiktokuser Info Finder">
+<meta property="og:title" content="Tiktokuser Info Finder — public TikTok profile lookup">
+<meta property="og:description" content="Free TikTok username and profile lookup. View public follower counts, hearts, region, language, account dates and the latest video time - no login required.">
+<meta property="og:url" content="https://tkuser.info/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiktokuser Info Finder — public TikTok profile lookup">
+<meta name="twitter:description" content="Free TikTok username and profile lookup. View public follower counts, hearts, region, language, account dates and the latest video time - no login required.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tiktokuser Info Finder","url":"https://tkuser.info/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","description":"Free public TikTok profile lookup by username: followers, hearts, region, language, account dates and latest video time.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need a TikTok account?","acceptedAnswer":{"@type":"Answer","text":"No. The tool works without logging in or signing up, and nothing is posted to the account you search for."}},{"@type":"Question","name":"What information is shown?","acceptedAnswer":{"@type":"Answer","text":"Public profile details only: nickname, bio, region, account dates, and public counts for followers, following, likes and videos."}},{"@type":"Question","name":"Where does the data come from?","acceptedAnswer":{"@type":"Answer","text":"All information shown comes from publicly available sources. Region is an estimate and may not always be exact."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. All web tools here are free to use."}}]}</script>
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand">
+      <div class="mark">T</div>
+      <span class="brand-name">Tiktokuser Info Finder</span>
+      <span class="brand-sub" data-i18n="brand.sub.home">public profile lookup</span>
+    </div>
+    <div class="masthead-note" data-i18n="masthead.note">NO LOGIN · PUBLIC DATA ONLY</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="workspace">
+    <!-- 左栏：输入区 -->
+    <section class="panel-control">
+      <div class="col-label" data-i18n="index.query">Query</div>
+      <h1 class="form-title" data-i18n="index.formTitle">Look up a TikTok profile</h1>
+      <p class="form-desc" data-i18n="index.formDesc">Enter a username or numeric user ID to view publicly available profile details and account statistics.</p>
+      <label class="field-label" for="usernameInput" data-i18n="index.fieldLabel">Username or ID</label>
+      <div class="search-box">
+        <input id="usernameInput" placeholder="e.g. weicaix" data-i18n-ph="index.placeholder" autocomplete="off" spellcheck="false">
+        <button class="tool-btn" id="historyBtn" title="Search history" data-i18n-title="index.historyTitle">◷</button>
+        <button class="tool-btn" id="pasteBtn" title="Paste" data-i18n-title="index.pasteTitle">⧉</button>
+      </div>
+      <button class="btn-primary" id="fetchBtn" data-i18n="index.fetchBtn">Fetch profile</button>
+      <div class="form-hint" data-i18n-html="index.hint">
+        <strong>Free &amp; anonymous.</strong> No sign-in required, nothing is posted to the account you look up.<br>
+        Region is estimated from public signals and may not always be exact.
+      </div>
+    </section>
+
+    <!-- 右栏：结果区 -->
+    <section class="panel-output">
+      <div class="output-head">
+        <span class="t" data-i18n="index.outputHead">Profile result</span>
+        <span class="s" id="statusText" data-i18n="index.awaiting">Awaiting query</span>
+      </div>
+      <div class="output-body">
+        <div class="result-empty" id="emptyState">
+          <div class="glyph">T</div>
+          <div data-i18n-html="index.empty">Enter a TikTok username on the left and click <strong>>Fetch profile</strong>.</div>
+        </div>
+        <div id="resultBody" style="display:none"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 下方说明与 FAQ -->
+  <div class="info-grid">
+    <div class="card">
+      <div class="card-title" data-i18n="index.aboutTitle">About this tool</div>
+      <p style="font-size:.83rem;color:var(--muted);line-height:1.75;margin:0" data-i18n="index.aboutText">
+        Tiktokuser Info Finder looks up a public TikTok account by username or user ID and shows what that profile already makes public: nickname, bio, region, account dates, and public counts for followers, following, likes and videos.
+      </p>
+      <div class="chips">
+        <span class="chip" data-i18n="index.chipPublic">Public data</span>
+        <span class="chip" data-i18n="index.chipRegion">Region detection</span>
+        <span class="chip" data-i18n="index.chipStats">Account stats</span>
+        <span class="chip" data-i18n="index.chipNoLogin">No login</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-i18n="index.faqTitle">Frequently asked</div>
+      <div class="faq-item"><div class="faq-q"><span data-i18n="index.1q">Do I need a TikTok account?</span> <span>+</span></div><div class="faq-a" data-i18n="index.1a">No. The tool works without logging in or signing up, and nothing is posted to the account you search for.</div></div>
+      <div class="faq-item"><div class="faq-q"><span data-i18n="index.2q">What information is shown?</span> <span>+</span></div><div class="faq-a" data-i18n="index.2a">Public profile details only: nickname, bio, region, account dates, and public counts for followers, following, likes and videos.</div></div>
+      <div class="faq-item"><div class="faq-q"><span data-i18n="index.3q">Where does the data come from?</span> <span>+</span></div><div class="faq-a" data-i18n="index.3a">All information shown comes from publicly available sources. Region is an estimate and may not always be exact.</div></div>
+      <div class="faq-item"><div class="faq-q"><span data-i18n="index.4q">Is it free?</span> <span>+</span></div><div class="faq-a" data-i18n="index.4a">Yes. All web tools here are free to use.</div></div>
+    </div>
+  </div>
+
+  <div class="card feedback" style="margin-top:16px">
+    <div class="card-title" data-i18n="feedback.title">Send feedback</div>
+    <p style="font-size:.8rem;color:var(--muted);margin:0 0 12px" data-i18n="feedback.desc">Found a bug or have a suggestion? Let us know.</p>
+    <textarea id="fbText" maxlength="1000" placeholder="Type your message here..." data-i18n-ph="feedback.placeholder"></textarea>
+    <div class="fb-foot"><span class="fb-count" id="fbCount">0 / 1000 characters</span><button class="btn-primary" id="fbSend" data-i18n="feedback.send">>Send feedback</button></div>
+  </div>
+
+  <div class="footer">
+    <div style="margin-top:6px" data-i18n="footer.copy">© 2026 Tiktokuser Info Finder. All rights reserved.</div>
+    <p class="disclaimer" data-i18n="index.disclaimer">This is an independent tool and is not affiliated with, endorsed by, or sponsored by TikTok or ByteDance Ltd. All data shown comes from publicly available sources. All trademarks are property of their respective owners.</p>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+initCommon();
+const input=document.getElementById('usernameInput');
+const empty=document.getElementById('emptyState');
+const body=document.getElementById('resultBody');
+const btn=document.getElementById('fetchBtn');
+const statusText=document.getElementById('statusText');
+let cooldown=0, lastUser=null, lastError=null, queryEndAt=0, queryTimer=null;
+
+function stopQueryCountdown(){
+  if(queryTimer){ clearInterval(queryTimer); queryTimer=null; }
+  queryEndAt=0;
+}
+function renderQueryCountdown(){
+  if(!queryEndAt) return;
+  const rem=Math.max(0, Math.ceil((queryEndAt-Date.now())/1000));
+  if(rem<=0){ statusText.textContent=t('index.fetching'); return; }
+  statusText.textContent=t('index.fetchingCountdown',{time:String(rem)});
+}
+function startQueryCountdown(sec){
+  stopQueryCountdown();
+  queryEndAt=Date.now()+sec*1000;
+  renderQueryCountdown();
+  queryTimer=setInterval(renderQueryCountdown,300);
+}
+
+function startCooldown(sec){
+  cooldown=sec; btn.disabled=true;
+  const timer=setInterval(()=>{
+    btn.textContent=t('index.wait',{n:cooldown});
+    if(--cooldown<=0){clearInterval(timer);btn.disabled=false;btn.textContent=t('index.fetchBtn');}
+  },1000);
+}
+
+const ICONS={
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  hash:'<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  calendar:'<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+  video:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4V8z"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+};
+function ico(name){ return `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||''}</svg>`; }
+
+function render(u){
+  lastUser=u; lastError=null;
+  const s=u.stats||{};
+  const isEst = u.regionSource === 'estimated';
+  const estBadge = `<span class="badge-est" title="${esc(t('res.estimatedTitle'))}">${esc(t('res.estimated'))}</span>`;
+  const priCode = u.priorityRegionCode && u.priorityRegionCode !== 'N/A' ? u.priorityRegionCode : '';
+  const lockCode = u.lockedRegionCode && u.lockedRegionCode !== 'N/A' ? u.lockedRegionCode : '';
+  const lockName = lockCode ? localizeCountry(u.lockedRegion || u.region, lockCode) : '';
+  const hasCode = u.regionCode && u.regionCode !== 'N/A';
+  const hasLang = u.language && u.language !== 'N/A';
+  const langText = hasLang ? localizeLanguage(u.language, u.languageCode) : '';
+  const langCode = (hasLang && u.languageCode && u.languageCode !== 'N/A') ? String(u.languageCode).toUpperCase() : '';
+  const about = (!u.about || u.about === 'User has no about' || u.about === 'N/A') ? '' : u.about;
+  const showLocked = lockCode && lockCode !== (priCode || u.regionCode);
+  const showFriends = s.friends && s.friends !== 'N/A' && s.friends !== '0';
+  // 私密账号 / 0 作品账号：最新视频发布时间直接显示状态说明，而不是具体时间或「未知」
+  const videoCount = parseInt(String(s.videos == null ? '' : s.videos).replace(/[^0-9]/g, ''), 10);
+  const isPrivateAcc = String(u.private || '').toLowerCase() === 'yes';
+  const latestVideoNote = isPrivateAcc ? t('src.privateAccount') : (videoCount === 0 ? t('src.noVideos') : '');
+
+  // 实际地区：App author.region（reported），拿不到时显示未公开
+  const appCode = (u.actualRegionCode && u.actualRegionCode !== 'N/A') ? u.actualRegionCode : '';
+  const actCode = appCode || priCode || (u.regionSource !== 'estimated' && hasCode ? u.regionCode : '');
+  const actName = actCode ? (appCode ? localizeCountry(u.actualRegion || u.region, actCode) : (priCode ? priName : localizeCountry(u.region, actCode))) : '';
+  const actualRegionLine = actCode
+    ? `<span class="region-val">${regionFlag(actCode)}<strong>${esc(actName)} (${esc(actCode)})</strong></span>`
+    : `<span style="opacity:.75">🌐 ${esc(t('src.regionUnpublished'))}</span>`;
+  // 估算地区：基于最近公开视频上传地
+  const estCode = (u.estimatedRegionCode && u.estimatedRegionCode !== 'N/A') ? u.estimatedRegionCode : (isEst && hasCode ? u.regionCode : '');
+  const estName = estCode ? localizeCountry(u.estimatedRegion || (isEst ? u.region : ''), estCode) : '';
+  const estEvidence = u.estimatedRegionEvidence || (isEst ? u.regionEvidence : '') || '';
+  const estEvidenceText = esc(localizeEvidence(estEvidence)||t('res.estFallback'));
+  const estRegionLine = estCode
+    ? `<span class="region-val">${regionFlag(estCode)}<strong>${esc(estName)} (${esc(estCode)})</strong>${estBadge}${estEvidenceText?`<span class="est-ev-inline">${estEvidenceText}</span>`:''}</span>`
+    : `🌐 ${esc(t('src.regionUnknown'))}`;
+
+  body.innerHTML=`
+    <div class="src-grid">
+      <div class="src-avatar-col">
+        ${u.avatar?`<img class="src-avatar" src="/api/avatar?url=${encodeURIComponent(u.avatar)}&amp;inline=1" alt="avatar">`:'<div class="src-avatar"></div>'}
+        ${u.avatar?`<a class="btn-secondary" href="/api/avatar?url=${encodeURIComponent(u.avatar)}&name=${encodeURIComponent(u.username||'avatar')}${new URLSearchParams(location.search).get('sharecode')?'&sharecode='+encodeURIComponent(new URLSearchParams(location.search).get('sharecode')):''}" download title="${esc(t('res.downloadAvatar'))}" aria-label="${esc(t('res.downloadAvatar'))}"><svg class="dl-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg><span class="dl-label">${esc(t('res.downloadAvatar'))}</span></a>`:''}
+      </div>
+      <div class="src-info-col">
+        <div class="src-head">
+          <div class="src-head-main">
+            <h3 class="src-nickname">${esc(u.nickname || t('src.regionUnknown'))}${u.verified==='Yes'?` <span class="badge">${esc(t('res.verified'))}</span>`:''}</h3>
+            <p class="src-handle">@${esc(u.username || t('src.regionUnknown'))}</p>
+          </div>
+          ${u.username?`<a class="btn-secondary src-view-profile" href="https://www.tiktok.com/@${encodeURIComponent(u.username)}" target="_blank" rel="noopener noreferrer">↗ ${esc(t('src.viewProfile'))}</a>`:''}
+        </div>
+        <div class="src-lines">
+          <span class="src-ico">${ico('pin')}</span><span class="src-lbl">${esc(t('src.actualRegion'))}</span><div class="src-val">${actualRegionLine}</div>
+          <span class="src-ico">${ico('chart')}</span><span class="src-lbl">${esc(t('src.estimatedRegion'))}</span><div class="src-val">${estRegionLine}</div>
+          ${showLocked?`<span class="src-ico">${ico('lock')}</span><span class="src-lbl">${esc(t('src.lockedRegion'))}</span><div class="src-val"><span class="region-val">${regionFlag(lockCode)}<strong>${esc(lockName)} (${lockCode})</strong></span><span class="src-tip" tabindex="0">ⓘ<span class="tiptext">${esc(t('src.lockedRegionTip'))}</span></span></div>`:''}
+          ${hasLang?`<span class="src-ico">${ico('globe')}</span><span class="src-lbl">${esc(t('src.languageLabel'))}</span><div class="src-val"><strong>${esc(langText)}${langCode?` (${esc(langCode)})`:''}</strong></div>`:''}
+        </div>
+        ${about?`<div class="src-bio">${esc(about)}</div>`:''}
+        ${u.bioLink?(()=>{const href=/^https?:\/\//i.test(u.bioLink)?u.bioLink:'https://'+u.bioLink;return `<div class="src-links"><a class="src-bio-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(t('src.bioLink'))+': '+esc(href)}">🔗 <span>${esc(u.bioLink)}</span></a></div>`;})():''}
+        <div>
+          <h4 class="src-sec-title">${esc(t('src.stats'))}</h4>
+          <div class="src-stat-grid">
+            <div class="src-stat"><div class="v">${fullNum(s.followers)}</div><div class="k">${esc(t('res.followers'))}</div></div>
+            <div class="src-stat"><div class="v">${fullNum(s.following)}</div><div class="k">${esc(t('res.following'))}</div></div>
+            <div class="src-stat"><div class="v">${fullNum(s.hearts)}</div><div class="k">${esc(t('res.hearts'))}</div></div>
+            <div class="src-stat"><div class="v">${fullNum(s.videos)}</div><div class="k">${esc(t('res.videos'))}</div></div>
+            ${showFriends?`<div class="src-stat"><div class="v">${fullNum(s.friends)}</div><div class="k">${esc(t('res.friends'))}</div></div>`:''}
+          </div>
+        </div>
+        <div>
+          <h4 class="src-sec-title">${esc(t('src.details'))}</h4>
+          <div class="src-details">
+            <span class="src-ico">${ico('hash')}</span><span class="src-lbl">${esc(t('src.userId'))}</span><div class="src-val"><strong>${esc(u.userId || t('src.regionUnknown'))}</strong>${u.userId&&u.userId!=='N/A'?`<span class="src-tip" tabindex="0">ⓘ<span class="tiptext">${esc(t('src.userIdTip'))}</span></span>`:''}</div>
+            <span class="src-ico">${ico('shield')}</span><span class="src-lbl">${esc(t('src.private'))}</span><div class="src-val"><strong>${esc(yesNo(u.private))}</strong></div>
+            <span class="src-ico">${ico('calendar')}</span><span class="src-lbl">${esc(t('src.created'))}</span><div class="src-val"><strong>${esc(u.created || t('src.regionUnknown'))}</strong></div>
+            <span class="src-ico">${ico('video')}</span><span class="src-lbl">${esc(t('src.latestVideo'))}</span><div class="src-val"><strong>${latestVideoNote?`<span style="opacity:.75;font-weight:500">${esc(latestVideoNote)}</span>`:(u.latestPostAt&&u.latestPostAt!=='N/A'&&(u.latestPostUrl||'').indexOf('https://www.tiktok.com/')===0?`<a href="${esc(u.latestPostUrl)}" target="_blank" rel="noopener noreferrer">${esc(u.latestPostAt)}</a>`:esc(u.latestPostAt||t('src.regionUnknown')))}</strong></div>
+            <span class="src-ico">${ico('pen')}</span><span class="src-lbl">${esc(t('src.nicknameEditedAt'))}</span><div class="src-val"><strong>${esc(u.nicknameModified || t('src.regionUnknown'))}</strong></div>
+            <span class="src-ico">${ico('at')}</span><span class="src-lbl">${esc(t('src.usernameChangedAt'))}</span><div class="src-val"><strong>${esc(u.usernameModified || t('src.regionUnknown'))}</strong></div>
+            ${u.level?`<span class="src-ico">${ico('star')}</span><span class="src-lbl">${esc(t('src.supportLevel'))}</span><div class="src-val"><strong>Lv.${esc(u.level)}</strong></div>`:''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function doFetch(){
+  const username=input.value.trim().replace(/^@/,'');
+  if(!username){toast(t('common.enterUsername'));return;}
+  empty.style.display='none'; body.style.display='block';
+  startQueryCountdown(10);
+  body.innerHTML=`<div class="loading"><div class="spinner"></div><span>${esc(t('index.fetchingData'))}</span></div>`;
+  try{
+    const j=await api('/api/lookup',{username});
+    stopQueryCountdown();
+    render(j.data);
+    statusText.textContent=t('index.updated');
+    const hist=JSON.parse(localStorage.getItem('ot-history')||'[]');
+    hist.unshift(username); localStorage.setItem('ot-history',JSON.stringify([...new Set(hist)].slice(0,20)));
+    startCooldown(3);
+  }catch(e){
+    stopQueryCountdown();
+    lastUser=null; lastError=e.message;
+    statusText.textContent=t('index.error');
+    body.innerHTML=`<div class="result-empty"><div class="glyph">!</div><div>${esc(e.message)}</div></div>`;
+  }
+}
+btn.onclick=doFetch;
+input.addEventListener('keydown',e=>{if(e.key==='Enter')doFetch();});
+document.getElementById('pasteBtn').onclick=async()=>{
+  try{ input.value=(await navigator.clipboard.readText()).trim().replace(/^@/,''); }catch(e){toast(t('common.clipboardFail'));}
+};
+document.getElementById('historyBtn').onclick=()=>{
+  const hist=JSON.parse(localStorage.getItem('ot-history')||'[]');
+  if(!hist.length) return toast(t('common.noHistory'));
+  const pick=prompt(t('res.historyPrompt',{list:hist.map((h,i)=>(i+1)+'. '+h).join('\n')}));
+  if(!pick) return;
+  const n=Number(pick);
+  input.value = (n>=1&&n<=hist.length)?hist[n-1]:pick;
+};
+window.addEventListener('langchange',()=>{
+  btn.textContent = cooldown>0 ? t('index.wait',{n:cooldown}) : t('index.fetchBtn');
+  if(queryTimer) renderQueryCountdown();
+  else if(body.style.display==='none' || !lastUser && !lastError) statusText.textContent = t('index.awaiting');
+  else statusText.textContent = lastError ? t('index.error') : t('index.updated');
+  if(lastUser) render(lastUser);
+  else if(lastError) body.innerHTML=`<div class="result-empty"><div class="glyph">!</div><div>${esc(lastError)}</div></div>`;
+});
+/* 提示气泡：fixed 定位并按视口边界钳制，避免被卡片右侧裁切 */
+function placeTip(tip){
+  const t=tip.querySelector('.tiptext'); if(!t) return;
+  tip.classList.add('show');
+  const r=tip.getBoundingClientRect();
+  const tw=t.offsetWidth, th=t.offsetHeight;
+  let left=r.left + r.width/2 - tw/2;
+  left=Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+  let top=r.top - th - 8;
+  if(top < 8) top = Math.min(r.bottom + 8, window.innerHeight - th - 8);
+  t.style.left=left+'px'; t.style.top=top+'px';
+}
+document.addEventListener('mouseover',e=>{const tip=e.target.closest&&e.target.closest('.src-tip'); if(tip) placeTip(tip);});
+document.addEventListener('mouseout',e=>{const tip=e.target.closest&&e.target.closest('.src-tip'); if(tip&&!tip.contains(e.relatedTarget)) tip.classList.remove('show');});
+document.addEventListener('focusin',e=>{const tip=e.target.closest&&e.target.closest('.src-tip'); if(tip) placeTip(tip);});
+document.addEventListener('focusout',e=>{const tip=e.target.closest&&e.target.closest('.src-tip'); if(tip) tip.classList.remove('show');});
+document.addEventListener('click',e=>{const tip=e.target.closest&&e.target.closest('.src-tip'); if(tip){ tip.classList.contains('show')&&document.activeElement!==tip ? tip.classList.remove('show') : placeTip(tip); }});
+window.addEventListener('scroll',()=>{document.querySelectorAll('.src-tip.show').forEach(t=>t.classList.remove('show'));},true);
+window.addEventListener('resize',()=>{document.querySelectorAll('.src-tip.show').forEach(t=>t.classList.remove('show'));});
+const q=new URLSearchParams(location.search).get('u'); if(q) input.value=q;
+</script>
+</body>
+</html>

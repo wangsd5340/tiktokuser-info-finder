@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title data-i18n-doc="doc.urlTracker">Tiktokuser Info Finder — URL Tracker for TikTok - Get User ID from a Shared Link</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="description" content="Decode a shared TikTok URL to reveal its final destination, domain, video ID and username, free and anonymous.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://tkuser.info/url-tracker.html">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiktokuser Info Finder">
+<meta property="og:title" content="Tiktokuser Info Finder — URL Tracker for TikTok - Get User ID from a Shared Link">
+<meta property="og:description" content="Decode a shared TikTok URL to reveal its final destination, domain, video ID and username, free and anonymous.">
+<meta property="og:url" content="https://tkuser.info/url-tracker.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiktokuser Info Finder — URL Tracker for TikTok - Get User ID from a Shared Link">
+<meta name="twitter:description" content="Decode a shared TikTok URL to reveal its final destination, domain, video ID and username, free and anonymous.">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand">
+      <div class="mark">T</div>
+      <span class="brand-name">Tiktokuser Info Finder</span>
+      <span class="brand-sub" data-i18n="brand.sub.tools">public data tools</span>
+    </div>
+    <div class="masthead-note" data-i18n="masthead.note">NO LOGIN · PUBLIC DATA ONLY</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1 style="font-size:1.5rem;margin:0 0 6px" data-i18n="urlTracker.h1">track URLs</h1>
+    <p class="tagline" data-i18n="urlTracker.tagline">decode any TikTok shortened link to reveal the hidden user ID, video ID, and exact creation timestamp.</p>
+    <div class="chips" style="justify-content:center"><span class="chip" data-i18n="urlTracker.chip1">fast</span><span class="chip" data-i18n="urlTracker.chip2">no login</span><span class="chip" data-i18n="urlTracker.chip3">free</span><span class="chip" data-i18n="urlTracker.chip4">osint</span></div>
+  </div>
+  <div class="search-row">
+    <div class="search-box"><span style="color:var(--muted)">🔗</span><input id="urlInput" placeholder="https://vt.tiktok.com/ZSxxxxxx/" data-i18n-ph="urlTracker.placeholder" autocomplete="off"></div>
+    <button class="btn-primary" id="trackBtn" data-i18n="urlTracker.btn">track url</button>
+  </div>
+  <div class="card">
+    <div class="result-empty" id="empty"><div><span class="emoji">🔗</span data-i18n="urlTracker.empty">paste a TikTok shortened URL above and hit track to decode</div></div>
+    <div id="result" style="display:none"></div>
+  </div>
+  <div class="card feedback">
+    <div class="card-title" data-i18n="feedback.title">Send Feedback</div>
+    <textarea id="fbText" maxlength="1000" placeholder="found a bug, got a suggestion, or just want to say hello?" data-i18n-ph="feedback.shortPlaceholder"></textarea>
+    <div class="fb-foot"><span class="fb-count" id="fbCount">0 / 1000 characters</span><button class="btn-primary" id="fbSend" data-i18n="feedback.send">send feedback</button></div>
+  </div>
+  <div class="footer"><div style="margin-top:8px" data-i18n="footer.copy">© 2026 Tiktokuser Info Finder. All rights reserved.</div></div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+initCommon();
+const input=document.getElementById('urlInput');
+let lastJ=null;
+function renderResult(j){
+  lastJ=j;
+  const result=document.getElementById('result'), d=j.data;
+  result.innerHTML=`
+    <div class="detail-grid" style="grid-template-columns:1fr">
+      <div class="detail-row"><span class="k">${esc(t('urlTracker.originalUrl'))}</span><span class="v mono">${esc(d.originalUrl)}</span></div>
+      <div class="detail-row"><span class="k">${esc(t('urlTracker.finalUrl'))}</span><span class="v mono">${esc(d.finalUrl)}</span></div>
+      <div class="detail-row"><span class="k">${esc(t('urlTracker.domain'))}</span><span class="v">${esc(d.domain)}</span></div>
+      <div class="detail-row"><span class="k">${esc(t('urlTracker.type'))}</span><span class="v">${esc(d.type)}</span></div>
+      <div class="detail-row"><span class="k">${esc(t('urlTracker.videoId'))}</span><span class="v mono">${esc(d.videoId||'—')}</span></div>
+      <div class="detail-row"><span class="k">${esc(t('urlTracker.username'))}</span><span class="v">${d.username?'@'+esc(d.username):'—'}</span></div>
+      <div class="detail-row"><span class="k">${esc(t('urlTracker.created'))}</span><span class="v">${esc(d.created||'—')}</span></div>
+    </div>
+    <div class="action-row">
+      <button class="btn-secondary" data-copy="${esc(d.finalUrl)}">${esc(t('urlTracker.copyFinal'))}</button>
+      ${d.videoId?`<button class="btn-secondary" onclick="location.href='tiktok_video_downloader.html?u=${encodeURIComponent(d.finalUrl)}'">${esc(t('urlTracker.download'))}</button>`:''}
+    </div>`;
+  result.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(b.dataset.copy));
+}
+async function track(){
+  const url=input.value.trim();
+  if(!url)return toast(t('common.enterUrl'));
+  const empty=document.getElementById('empty'),result=document.getElementById('result');
+  empty.style.display='none';result.style.display='block';
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>${esc(t('urlTracker.decoding'))}</span></div>`;
+  try{
+    const j=await api('/api/url-tracker',{url});
+    renderResult(j);
+  }catch(e){result.innerHTML=`<div class="result-empty"><div><span class="emoji">😕</span>${esc(e.message)}</div></div>`;}
+}
+document.getElementById('trackBtn').onclick=track;
+input.addEventListener('keydown',e=>{if(e.key==='Enter')track();});
+window.addEventListener('langchange',()=>{ if(lastJ) renderResult(lastJ); });
+</script></body></html>

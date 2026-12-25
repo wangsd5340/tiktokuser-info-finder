@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title data-i18n-doc="doc.downloader">Tiktokuser Info Finder — Video Downloader for TikTok — HD Video, MP3 & Photos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="description" content="Resolve a TikTok video link to get HD video, MP3 and photo download options without logging in.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://tkuser.info/tiktok_video_downloader.html">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiktokuser Info Finder">
+<meta property="og:title" content="Tiktokuser Info Finder — Video Downloader for TikTok — HD Video, MP3 &amp; Photos">
+<meta property="og:description" content="Resolve a TikTok video link to get HD video, MP3 and photo download options without logging in.">
+<meta property="og:url" content="https://tkuser.info/tiktok_video_downloader.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiktokuser Info Finder — Video Downloader for TikTok — HD Video, MP3 &amp; Photos">
+<meta name="twitter:description" content="Resolve a TikTok video link to get HD video, MP3 and photo download options without logging in.">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand">
+      <div class="mark">T</div>
+      <span class="brand-name">Tiktokuser Info Finder</span>
+      <span class="brand-sub" data-i18n="brand.sub.tools">public data tools</span>
+    </div>
+    <div class="masthead-note" data-i18n="masthead.note">NO LOGIN · PUBLIC DATA ONLY</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1 style="font-size:1.5rem;margin:0 0 6px" data-i18n="downloader.h1">Downloader for TikTok</h1>
+    <p class="tagline" data-i18n="downloader.tagline">paste any link to save the video, the MP3 sound, or full photo slideshows — free, no app, no login.</p>
+    <div class="chips" style="justify-content:center"><span class="chip" data-i18n="downloader.chip1">hd</span><span class="chip" data-i18n="downloader.chip2">video</span><span class="chip" data-i18n="downloader.chip3">mp3</span><span class="chip" data-i18n="downloader.chip4">photos</span><span class="chip" data-i18n="downloader.chip5">free</span></div>
+  </div>
+  <div class="search-row">
+    <div class="search-box"><span style="color:var(--muted)">🔗</span><input id="urlInput" placeholder="https://tiktok.com/..." data-i18n-ph="downloader.placeholder" autocomplete="off"></div>
+    <button class="btn-primary" id="dlBtn" data-i18n="downloader.btn">download</button>
+  </div>
+  <div class="card">
+    <div class="result-empty" id="empty"><div><span class="emoji">⬇️</span data-i18n="downloader.empty">paste a link above and hit download.</div></div>
+    <div id="result" style="display:none"></div>
+  </div>
+  <div class="footer"><div style="margin-top:8px" data-i18n="footer.copy">© 2026 Tiktokuser Info Finder. All rights reserved.</div></div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+initCommon();
+const input=document.getElementById('urlInput');
+const q=new URLSearchParams(location.search).get('u'); if(q) input.value=q;
+let lastJ=null;
+function renderResult(j){
+  lastJ=j;
+  const result=document.getElementById('result');
+  result.innerHTML=`
+    <div class="detail-grid" style="grid-template-columns:1fr;margin-bottom:14px">
+      <div class="detail-row"><span class="k">${esc(t('downloader.videoId'))}</span><span class="v mono">${esc(j.data.videoId)}</span></div>
+      <div class="detail-row"><span class="k">${esc(t('downloader.title'))}</span><span class="v">${esc(j.data.title||'—')}</span></div>
+    </div>
+    <div class="action-row">
+      ${j.data.video?`<a class="btn-primary" href="${esc(j.data.video)}" target="_blank">${esc(t('downloader.hdVideo'))}</a>`:''}
+      <a class="btn-secondary" href="${esc(j.data.finalUrl)}" target="_blank">${esc(t('downloader.openOriginal'))}</a>
+    </div>
+    ${j.data.note?`<div class="mini-note">${esc(j.data.note)}</div>`:''}`;
+}
+async function download(){
+  const url=input.value.trim(); if(!url)return toast(t('common.enterUrl'));
+  const empty=document.getElementById('empty'),result=document.getElementById('result');
+  empty.style.display='none';result.style.display='block';
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>${esc(t('downloader.resolving'))}</span></div>`;
+  try{
+    const j=await api('/api/downloader',{url});
+    renderResult(j);
+  }catch(e){result.innerHTML=`<div class="mini-note">${esc(e.message)}</div>`;}
+}
+document.getElementById('dlBtn').onclick=download;
+input.addEventListener('keydown',e=>{if(e.key==='Enter')download();});
+window.addEventListener('langchange',()=>{ if(lastJ) renderResult(lastJ); });
+</script></body></html>

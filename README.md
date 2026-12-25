@@ -1,0 +1,46 @@
+# Tiktokuser Info Finder
+
+一个基于 TikTok **公开网页**数据的账号信息查询站。单端口 Express 服务，静态托管前端页面并提供查询 API，数据仅来自公开可访问的主页、嵌入页与移动分享页，不涉及登录态或私有数据。
+
+## 功能
+
+- 查询 TikTok 账号公开资料：昵称、用户名、头像、简介、粉丝/关注/获赞/视频数、创建时间、语言、认证/私密状态等
+- 估算地区：基于最近公开视频上传地的统计估算值（非账号注册地，页面明确标注为估算）
+- 最新视频发布时间、链接解析、视频下载解析、头像代理、变化追踪、数据分析等辅助工具页
+- 后台数据看板（访问 / 查询统计、用户留言），口令保护
+
+## 快速开始
+
+```bash
+npm install
+npm start
+```
+
+打开 `http://localhost:3000`。
+
+后台地址 `http://localhost:3000/admin`，口令通过环境变量 `ADMIN_TOKEN` 设置（也兼容本地文件 `server/admin-config.json` 的 `token` 字段，该文件已被 `.gitignore` 忽略）；两者都没有时每次启动会在控制台打印一个随机临时口令。
+
+## 环境变量
+
+参见 `.env.example`：
+
+| 变量 | 说明 |
+|---|---|
+| `PORT` | 监听端口，默认 `3000` |
+| `ADMIN_TOKEN` | 后台口令，不设置则每次启动随机生成 |
+| `FETCH_WORKER_URL` / `FETCH_WORKER_TOKEN` | 可选，抓取中转服务地址与令牌；留空则本机直连 |
+| `JINA_FALLBACK` / `JINA_PREFIX` | 可选，`r.jina.ai` 阅读器兜底，设为 `0` 关闭 |
+
+## 数据来源与说明
+
+- 主体字段来自 `https://www.tiktok.com/@{username}/` 页面内嵌的 `__UNIVERSAL_DATA_FOR_REHYDRATION__` JSON；主页被风控时回退到 `/embed/@{username}` 与 `m.tiktok.com/h5/share/usr/{id}.html`。
+- 估算地区与最新视频发布时间兜底使用公开第三方统计服务；结果为估算值，仅供参考。
+- 请遵守 TikTok 服务条款与当地法律，仅用于查询公开信息，控制请求频率，勿用于爬取或滥用。
+
+## 免责声明
+
+本项目与 TikTok / ByteDance 无隶属或合作关系，仅为公开信息查询的学习与演示用途。使用本项目产生的任何后果由使用者自行承担。
+
+## 许可证
+
+ISC

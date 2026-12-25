@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>数据后台 · Tiktokuser Info Finder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:1.25rem;margin:0;font-weight:700}
+.top .sub{font-size:.78rem;color:#64748b;margin-top:4px}
+.top .ops{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input{font-family:inherit;font-size:.84rem}
+button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:7px;padding:7px 12px}
+button:hover{border-color:#1d4ed8;color:#1d4ed8}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button.primary:hover{background:#1e40af;color:#fff}
+select{border:1px solid #cbd5e1;border-radius:7px;padding:7px 8px;background:#fff}
+input{border:1px solid #cbd5e1;border-radius:7px;padding:9px 11px;width:280px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}
+.kpi .v{font-size:1.65rem;font-weight:700;color:#1d4ed8;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .k{font-size:.76rem;color:#64748b;margin-top:5px}
+.kpi .s{font-size:.7rem;color:#94a3b8;margin-top:3px}
+.two{grid-template-columns:1.4fr 1fr;margin-bottom:14px}
+h2{font-size:.9rem;margin:0 0 14px;font-weight:700;letter-spacing:.3px}
+.subtle{font-size:.75rem;color:#94a3b8;font-weight:400;margin-left:8px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
+.bar{flex:1;min-width:3px;background:#bfdbfe;border-radius:3px 3px 0 0;position:relative;cursor:default}
+.bar.q{background:#1d4ed8}
+.bar:hover{opacity:.75}
+.axis{display:flex;justify-content:space-between;font-size:.68rem;color:#94a3b8;margin-top:7px}
+.legend{display:flex;gap:14px;font-size:.72rem;color:#64748b;margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:.8rem}
+.row .name{width:96px;flex:none;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .track{flex:1;background:#eef2f7;border-radius:5px;height:9px;overflow:hidden}
+.row .fill{height:100%;background:#1d4ed8;border-radius:5px}
+.row .num{width:64px;text-align:right;color:#64748b;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+th{color:#94a3b8;font-weight:600;font-size:.72rem;letter-spacing:.3px}
+td{color:#334155}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.72rem;word-break:break-all}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#eff6ff;color:#1d4ed8;font-size:.7rem}
+.empty{color:#94a3b8;font-size:.8rem;padding:18px 0;text-align:center}
+.msg{white-space:pre-wrap;word-break:break-word;line-height:1.6}
+#login{max-width:420px;margin:12vh auto;text-align:center}
+#login h1{font-size:1.2rem;margin:0 0 8px}
+#login p{color:#64748b;font-size:.82rem;margin:0 0 20px}
+#login input{width:100%}
+#login button{width:100%;margin-top:12px;padding:10px}
+#login .err{color:#dc2626;font-size:.78rem;margin-top:10px;min-height:18px}
+.hide{display:none!important}
+.note{font-size:.72rem;color:#94a3b8;margin-top:14px;line-height:1.6}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #e2e8f0;margin:-2px 0 14px}
+.tab{border:0;background:transparent;border-radius:0;padding:9px 14px;color:#64748b;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:#1d4ed8;border-color:transparent}
+.tab.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.tab .cnt{font-size:.7rem;color:#94a3b8;font-weight:500;margin-left:4px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.toolbar input{width:220px;padding:7px 10px}
+.toolbar .subtle{margin-left:0}
+.q-user{color:#1d4ed8;text-decoration:none;font-weight:600}
+.q-user:hover{text-decoration:underline}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.wrap{padding:16px 12px 40px}input{width:100%}}
+</style>
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+
+<div id="login" class="card">
+  <h1>数据后台</h1>
+  <p>请输入管理口令查看访问与查询数据</p>
+  <input id="token" type="password" placeholder="管理口令" autocomplete="off">
+  <button class="primary" id="loginBtn">进入后台</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="dash" class="wrap hide">
+  <div class="top">
+    <div><h1>数据后台 <span class="sub" id="generated"></span></h1><div class="sub">Tiktokuser Info Finder · 访问 / 查询 / 留言统计</div></div>
+    <div class="ops">
+      <select id="days"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="90">近 90 天</option></select>
+      <button id="refresh">刷新</button>
+      <button id="exportBtn">导出备份</button>
+      <button id="logout">退出</button>
+    </div>
+  </div>
+
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>每日访问与查询 <span class="subtle">蓝 = 查询次数，浅蓝 = 页面访问</span></h2>
+      <div class="bars" id="bars"></div>
+      <div class="axis" id="axis"></div>
+      <div class="legend"><span><i style="background:#1d4ed8"></i>查询</span><span><i style="background:#bfdbfe"></i>访问</span></div>
+    </div>
+    <div class="card">
+      <h2>设备端占比</h2>
+      <div id="devices"></div>
+      <h2 style="margin-top:22px">IP 国家 / 地区 Top 10</h2>
+      <div id="countries"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>留言 <span class="subtle">来自首页 Send feedback</span></h2>
+    <div id="feedback"></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs" id="detailTabs">
+      <button class="tab active" data-tab="queries">查询明细 <span class="cnt" id="qCnt"></span></button>
+      <button class="tab" data-tab="visits">访问明细</button>
+    </div>
+    <div id="tabQueries">
+      <div class="toolbar">
+        <input id="qSearch" placeholder="搜索查询账号…" autocomplete="off">
+        <span class="subtle" id="qNote"></span>
+      </div>
+      <div style="overflow-x:auto"><table id="recentQueries"></table></div>
+      <div class="note">查询明细记录用户在本站查询过的 TikTok 账号、时间、来源国家/设备与 IP（IP 已脱敏）；历史旧记录未采集国家与设备，显示为「—」。数据保存在服务端 data/queries.jsonl，重新发布前请用「导出备份」留存。</div>
+    </div>
+    <div id="tabVisits" class="hide">
+      <div class="toolbar"><span class="subtle">最近 100 条页面访问，IP 已脱敏</span></div>
+      <div style="overflow-x:auto"><table id="recent"></table></div>
+      <div class="note">访问国家来自代理/CDN 地理头或 IP 地理接口（缓存于 data/geo.json），未识别时显示 Unknown；设备端由 User-Agent 判断。数据保存在服务端 data/ 目录，重新发布前请用「导出备份」留存。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let regionNames=null; try{regionNames=new Intl.DisplayNames(['zh-CN'],{type:'region'});}catch{}
+function countryName(code){
+  if(!code||code==='Unknown'||code==='ZZ')return '未知';
+  try{const n=regionNames&&regionNames.of(code); if(n&&n!==code)return n+' ('+code+')';}catch{}
+  return code;
+}
+const devName={pc:'PC 端',mobile:'手机端',tablet:'平板'};
+function fmtTime(ts){try{return new Date(ts).toLocaleString('zh-CN',{hour12:false});}catch{return ts;}}
+function pct(v,total){return total?Math.round(v/total*1000)/10:0;}
+
+async function login(){
+  const token=$('token').value.trim();
+  if(!token)return $('loginErr').textContent='请输入口令';
+  try{
+    const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+    if(!r.ok){$('loginErr').textContent='口令不正确';return;}
+    $('loginErr').textContent='';
+    $('login').classList.add('hide'); $('dash').classList.remove('hide');
+    await load();
+  }catch(e){$('loginErr').textContent='连接失败，请稍后重试';}
+}
+$('loginBtn').onclick=login;
+$('token').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+
+async function load(){
+  try{
+    const days=$('days').value;
+    const r=await fetch('/api/admin/stats?days='+days);
+    if(r.status===401){$('dash').classList.add('hide');$('login').classList.remove('hide');return;}
+    const j=await r.json(); if(!j.ok)throw new Error('bad response');
+    render(j.data);
+  }catch(e){console.warn('load failed',e);}
+}
+let lastData=null;
+function renderQueries(d){
+  const all=d.recentQueries||[];
+  const kw=($('qSearch').value||'').trim().toLowerCase();
+  const list=kw?all.filter(x=>String(x.username||'').toLowerCase().includes(kw)):all;
+  $('qCnt').textContent='('+((d.totals&&d.totals.queries)||all.length)+')';
+  $('qNote').textContent='显示 '+list.length+' 条'+(kw?'（搜索自最近 '+all.length+' 条）':'（最近 '+all.length+' 条）');
+  $('recentQueries').innerHTML=list.length
+    ?`<tr><th style="width:150px">时间</th><th style="width:190px">查询账号</th><th style="width:130px">国家 / 地区</th><th style="width:80px">设备</th><th style="width:130px">IP</th></tr>`+list.map(x=>{
+      const c=(x.country&&x.country!=='Unknown'&&x.country!=='ZZ')?countryName(x.country):'—';
+      return `<tr><td>${esc(fmtTime(x.ts))}</td><td><a class="q-user" href="/?u=${encodeURIComponent(x.username)}" target="_blank" rel="noopener noreferrer">@${esc(x.username)}</a></td><td>${esc(c)}</td><td>${esc(devName[x.device]||x.device||'—')}</td><td class="mono">${esc(x.ip||'—')}</td></tr>`;
+    }).join('')
+    :'<tr><td class="empty">暂无查询记录</td></tr>';
+}
+function render(d){
+  lastData=d;
+  $('generated').textContent='更新于 '+fmtTime(d.generatedAt);
+  const k=d.totals,t=d.today;
+  $('kpis').innerHTML=[
+    ['总访问次数',k.visits,'今日 '+t.visits],
+    ['总查询次数',k.queries,'今日 '+t.queries],
+    ['今日访问',t.visits,'页面打开'],
+    ['今日查询',t.queries,'账号查询'],
+    ['留言数',k.feedback,'待查看'],
+  ].map(x=>`<div class="card kpi"><div class="v">${x[1].toLocaleString('zh-CN')}</div><div class="k">${x[0]}</div><div class="s">${x[2]}</div></div>`).join('');
+
+  const s=d.series||[];
+  const max=Math.max(1,...s.map(x=>Math.max(x.visits,x.queries)));
+  $('bars').innerHTML=s.length?s.map(x=>`<div style="display:flex;flex-direction:column;justify-content:flex-end;flex:1;height:100%;gap:2px" title="${x.date} 访问 ${x.visits} / 查询 ${x.queries}"><div class="bar" style="height:${Math.max(2,x.visits/max*100)}%"></div><div class="bar q" style="height:${Math.max(2,x.queries/max*100)}%"></div></div>`).join(''):'<div class="empty">暂无数据</div>';
+  $('axis').innerHTML=s.length?`<span>${s[0].date}</span><span>峰值 ${max}</span><span>${s[s.length-1].date}</span>`:'';
+
+  const devTotal=Object.values(d.devices||{}).reduce((a,b)=>a+b,0)||1;
+  $('devices').innerHTML=['pc','mobile','tablet'].map(k=>`<div class="row"><div class="name">${devName[k]}</div><div class="track"><div class="fill" style="width:${pct((d.devices||{})[k]||0,devTotal)}%"></div></div><div class="num">${(d.devices||{})[k]||0} · ${pct((d.devices||{})[k]||0,devTotal)}%</div></div>`).join('');
+
+  const cs=(d.countries||[]).slice(0,10), cTotal=cs.reduce((a,b)=>a+b.count,0);
+  const allVisits=d.totals.visits||1;
+  $('countries').innerHTML=cs.length?cs.map(c=>`<div class="row"><div class="name">${esc(countryName(c.code))}</div><div class="track"><div class="fill" style="width:${pct(c.count,allVisits)}%"></div></div><div class="num">${c.count} · ${pct(c.count,allVisits)}%</div></div>`).join(''):'<div class="empty">暂无数据</div>';
+
+  const fb=d.feedback||[];
+  $('feedback').innerHTML=fb.length?`<table><tr><th style="width:150px">时间</th><th style="width:110px">来源</th><th>内容</th></tr>${fb.map(x=>`<tr><td>${esc(fmtTime(x.ts))}</td><td><span class="tag">${esc(countryName(x.country))}</span></td><td class="msg">${esc(x.message)}</td></tr>`).join('')}</table>`:'<div class="empty">暂无留言</div>';
+
+  renderQueries(d);
+  const rec=d.recent||[];
+  $('recent').innerHTML=rec.length?`<tr><th style="width:150px">时间</th><th style="width:130px">国家 / 地区</th><th style="width:80px">设备</th><th style="width:150px">路径</th><th style="width:130px">IP</th></tr>${rec.map(v=>`<tr><td>${esc(fmtTime(v.ts))}</td><td>${esc(countryName(v.country))}</td><td>${esc(devName[v.device]||v.device)}</td><td class="mono">${esc(v.path)}</td><td class="mono">${esc(v.ip)}</td></tr>`).join('')}</tr>`:'<tr><td class="empty">暂无访问记录</td></tr>';
+}
+document.querySelectorAll('#detailTabs .tab').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('#detailTabs .tab').forEach(x=>x.classList.toggle('active',x===b));
+    const q=b.dataset.tab==='queries';
+    $('tabQueries').classList.toggle('hide',!q);
+    $('tabVisits').classList.toggle('hide',q);
+  };
+});
+$('qSearch').addEventListener('input',()=>{ if(lastData) renderQueries(lastData); });
+$('refresh').onclick=load;
+$('days').onchange=load;
+$('logout').onclick=async()=>{await fetch('/api/admin/logout',{method:'POST'});$('dash').classList.add('hide');$('login').classList.remove('hide');$('token').value='';};
+$('exportBtn').onclick=async()=>{
+  const r=await fetch('/api/admin/export');
+  if(r.status===401){alert('登录已过期');return;}
+  const j=await r.json();
+  const blob=new Blob([JSON.stringify(j.data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='site-analytics-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+(async()=>{
+  const r=await fetch('/api/admin/session');
+  const j=await r.json();
+  if(j.authed){$('login').classList.add('hide');$('dash').classList.remove('hide');load();}
+})();
+</script>
+</body></html>

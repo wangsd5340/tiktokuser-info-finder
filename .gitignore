@@ -1,0 +1,20 @@
+# 依赖
+node_modules/
+
+# 环境变量与本地口令（切勿提交）
+.env
+.env.*
+!.env.example
+server/admin-config.json
+
+# 真实运营数据与日志（含访问 IP、查询记录、用户反馈）
+data/
+
+# 本地临时产物 / 原型 / 抓包样本
+output/
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地助手工作目录（含会话记忆与临时文件）
+.workbuddy-ai/

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title data-i18n-doc="doc.analysis">Tiktokuser Info Finder — Full Profile Analysis for TikTok</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<meta name="description" content="Full TikTok profile analysis: influence score, engagement rate, average hearts per video and account age.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<link rel="canonical" href="https://tkuser.info/full-analysis.html">
+<meta name="theme-color" content="#1d4ed8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiktokuser Info Finder">
+<meta property="og:title" content="Tiktokuser Info Finder — Full Profile Analysis for TikTok">
+<meta property="og:description" content="Full TikTok profile analysis: influence score, engagement rate, average hearts per video and account age.">
+<meta property="og:url" content="https://tkuser.info/full-analysis.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tiktokuser Info Finder — Full Profile Analysis for TikTok">
+<meta name="twitter:description" content="Full TikTok profile analysis: influence score, engagement rate, average hearts per video and account age.">
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand">
+      <div class="mark">T</div>
+      <span class="brand-name">Tiktokuser Info Finder</span>
+      <span class="brand-sub" data-i18n="brand.sub.tools">public data tools</span>
+    </div>
+    <div class="masthead-note" data-i18n="masthead.note">NO LOGIN · PUBLIC DATA ONLY</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1 style="font-size:1.5rem;margin:0 0 6px" data-i18n="analysis.h1">full Analysis</h1>
+    <p class="tagline" data-i18n="analysis.tagline">get a comprehensive, in-depth analysis of any profile. metrics, engagement, content strategy, and more.</p>
+    <div class="chips" style="justify-content:center"><span class="chip" data-i18n="analysis.chip1">detailed</span><span class="chip" data-i18n="analysis.chip2">api key required</span><span class="chip" data-i18n="analysis.chip3">export data</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-i18n="analysis.keyTitle">API Key Required</div>
+    <p style="font-size:.82rem;color:var(--muted)" data-i18n="analysis.keyDesc">please enter your API key to access full analysis.</p>
+    <div class="key-row"><input id="apiKey" placeholder="your API key" data-i18n-ph="analysis.keyPlaceholder" type="password"><button class="btn-secondary" id="verifyBtn" data-i18n="analysis.verifyBtn">verify key</button></div>
+    <div id="verifyMsg" style="font-size:.78rem;color:var(--muted)"></div>
+  </div>
+  <div class="card" id="analysisCard" style="opacity:.5;pointer-events:none">
+    <div class="search-row">
+      <div class="search-box"><span style="color:var(--muted)">🔍</span><input id="usernameInput" placeholder="username" data-i18n-ph="analysis.placeholder"></div>
+      <button class="btn-primary" id="analyzeBtn" data-i18n="analysis.btn">analyze</button>
+    </div>
+    <div id="result"></div>
+  </div>
+  <div class="card feedback"><div class="card-title" data-i18n="feedback.title">Send Feedback</div>
+    <textarea id="fbText" maxlength="1000" placeholder="Type your message here..." data-i18n-ph="feedback.placeholder"></textarea>
+    <div class="fb-foot"><span class="fb-count" id="fbCount">0 / 1000 characters</span><button class="btn-primary" id="fbSend" data-i18n="feedback.send">send feedback</button></div>
+  </div>
+  <div class="footer"><div style="margin-top:8px" data-i18n="footer.copy">© 2026 Tiktokuser Info Finder. All rights reserved.</div></div>
+</div>
+<script src="js/i18n.js"></script>
+<script src="js/common.js"></script>
+<script>
+initCommon();
+let verified=false, lastData=null;
+const keyInput=document.getElementById('apiKey');
+if(localStorage.getItem('ot-apikey')) keyInput.value=localStorage.getItem('ot-apikey');
+document.getElementById('verifyBtn').onclick=()=>{
+  const k=keyInput.value.trim(); if(!k)return toast(t('tracker.enterKey'));
+  verified=true; localStorage.setItem('ot-apikey',k);
+  document.getElementById('verifyMsg').textContent=t('analysis.verifiedMsg');
+  const c=document.getElementById('analysisCard');c.style.opacity=1;c.style.pointerEvents='auto';
+  toast(t('common.feedbackOk'));
+};
+function renderAnalysis(j){
+  lastData=j;
+  const result=document.getElementById('result');
+  const p=j.profile,a=j.analysis;
+  result.innerHTML=`
+    <div class="profile-head" style="margin:14px 0">
+      ${p.avatar?`<img class="avatar" src="/api/avatar?url=${encodeURIComponent(p.avatar)}&amp;inline=1">`:'<div class="avatar"></div>'}
+      <div class="profile-meta"><div class="nickname">${esc(p.nickname)}</div><div class="handle">@${esc(p.username)}</div>${localeLine(p)}</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="num">${a.influenceScore}</div><div class="lbl">${esc(t('analysis.influence'))}</div></div>
+      <div class="stat"><div class="num">${a.engagementRate}%</div><div class="lbl">${esc(t('analysis.engagement'))}</div></div>
+      <div class="stat"><div class="num">${fullNum(a.avgHeartsPerVideo)}</div><div class="lbl">${esc(t('analysis.avgHearts'))}</div></div>
+      <div class="stat"><div class="num">${a.accountAgeDays}</div><div class="lbl">${esc(t('analysis.age'))}</div></div>
+      <div class="stat"><div class="num">${fullNum(a.followersPerDay)}</div><div class="lbl">${esc(t('analysis.followersPerDay'))}</div></div>
+    </div>
+    <p style="font-size:.84rem;color:var(--muted)">${esc(a.summary)}</p>
+    <div class="action-row"><button class="btn-secondary" id="jsonBtn">JSON</button></div>
+    <div class="json-view" id="jsonBox" style="display:none">${esc(JSON.stringify(j,null,2))}</div>`;
+  document.getElementById('jsonBtn').onclick=()=>{const b=document.getElementById('jsonBox');b.style.display=b.style.display==='none'?'block':'none';};
+}
+document.getElementById('analyzeBtn').onclick=async()=>{
+  if(!verified)return toast(t('analysis.needKey'));
+  const username=document.getElementById('usernameInput').value.trim().replace(/^@/,'');
+  if(!username)return toast(t('common.enterUsername'));
+  const result=document.getElementById('result');
+  result.innerHTML=`<div class="loading"><div class="spinner"></div><span>${esc(t('analysis.analyzing'))}</span></div>`;
+  try{
+    const j=await api('/api/analysis',{username});
+    renderAnalysis(j);
+  }catch(e){result.innerHTML=`<div class="mini-note">${esc(e.message)}</div>`;}
+};
+window.addEventListener('langchange',()=>{
+  document.getElementById('verifyMsg').textContent = verified ? t('analysis.verifiedMsg') : '';
+  if(lastData) renderAnalysis(lastData);
+});
+</script></body></html>
