@@ -11,6 +11,8 @@
 
 ## 快速开始
 
+环境要求：Node.js 18+，系统自带 `curl` 命令，且运行环境能访问 `https://www.tiktok.com`（网络受限时可通过 `HTTP_PROXY` / `HTTPS_PROXY` 环境变量或配置 `FETCH_WORKER_URL` 抓取中转）。
+
 ```bash
 npm install
 npm start
@@ -18,7 +20,12 @@ npm start
 
 打开 `http://localhost:3000`。
 
-后台地址 `http://localhost:3000/admin`，口令通过环境变量 `ADMIN_TOKEN` 设置（也兼容本地文件 `server/admin-config.json` 的 `token` 字段，该文件已被 `.gitignore` 忽略）；两者都没有时每次启动会在控制台打印一个随机临时口令。
+后台地址 `http://localhost:3000/admin`，登录口令有两种方式：
+
+1. **推荐**：复制 `.env.example` 为 `.env`，把里面的 `ADMIN_TOKEN` 改成自己的口令，再执行 `npm start`（也兼容 `server/admin-config.json` 的 `token` 字段，该文件已被 `.gitignore` 忽略）。也可以直接用环境变量：
+   - Windows PowerShell：`$env:ADMIN_TOKEN="your-token"; npm start`
+   - macOS / Linux：`ADMIN_TOKEN=your-token npm start`
+2. **临时口令**：什么都不配置时，每次启动会在控制台打印一个随机临时口令，用它登录后台即可。
 
 ## 环境变量
 

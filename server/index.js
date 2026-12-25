@@ -8,6 +8,18 @@ const https = require('https');
 const { lookupUser } = require('./lib/tiktok');
 const analytics = require('./lib/analytics');
 
+// 读取项目根目录 .env（如存在），不覆盖已有环境变量；无需额外依赖
+try {
+  const envRaw = require('fs').readFileSync(path.join(__dirname, '..', '.env'), 'utf8');
+  for (const line of envRaw.split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!m) continue;
+    let val = m[2];
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) val = val.slice(1, -1);
+    if (process.env[m[1]] === undefined) process.env[m[1]] = val;
+  }
+} catch {}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
